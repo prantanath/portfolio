@@ -1,0 +1,266 @@
+<section id="experience" class="min-h-screen pt-20">
+  <div class="container mx-auto mt-4">
+    <div class="text-4xl md:text-6xl font-bold text-center pb-10">
+      <span [class]="gradientColorClass">Experience</span>
+    </div>
+
+    <div class="px-6 md:px-10 py-4">
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch">
+
+        <!-- MAP -->
+        <div class="relative lg:col-span-3 h-[420px] lg:h-[520px] rounded-2xl overflow-hidden
+                    dark:bg-gray-100 bg-white/[0.04]
+                    dark:border-gray-200 border-white/10 border
+                    bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.08)_1px,transparent_0)]
+                    dark:bg-[radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.08)_1px,transparent_0)]
+                    bg-[length:24px_24px]">
+
+          <!-- top gradient bar -->
+          <div class="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl
+                      bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 opacity-70"></div>
+
+          <!-- hint -->
+          <span class="absolute top-4 left-5 text-[11px] font-mono tracking-[1.5px] uppercase
+                       dark:text-gray-400 text-white/40">
+            <span class="lg:hidden">Tap a checkpoint</span>
+            <span class="hidden lg:inline">Select a checkpoint</span>
+          </span>
+
+          <!-- PATH -->
+          <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none"
+            aria-hidden="true">
+            <defs>
+              <linearGradient id="expLit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">
+                <stop offset="0" stop-color="#facc15" />
+                <stop offset="0.5" stop-color="#e879f9" />
+                <stop offset="1" stop-color="#ec4899" />
+              </linearGradient>
+            </defs>
+
+            @for (d of segments; track $index; let j = $index) {
+            <!-- dashed base path -->
+            <path [attr.d]="d" fill="none" stroke="currentColor" class="text-white/20 dark:text-gray-300"
+              stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+
+            <!-- lit path (travelled) -->
+            <path [attr.d]="d" fill="none" stroke="url(#expLit)" stroke-width="4" stroke-linecap="round"
+              vector-effect="non-scaling-stroke" class="transition-opacity duration-500"
+              [class.opacity-100]="j < selected()" [class.opacity-0]="j >= selected()" />
+            }
+          </svg>
+
+          <!-- CHECKPOINTS -->
+          @for (exp of timeline; track exp.role + exp.period; let i = $index) {
+          <div class="absolute -translate-x-1/2 -translate-y-1/2" [style.left.%]="points[i].x"
+            [style.top.%]="points[i].y">
+
+            <button type="button" (click)="select(i)" [attr.aria-label]="exp.role + ', ' + exp.period"
+              [attr.aria-current]="i === selected() ? 'step' : null" class="relative flex items-center justify-center rounded-full border-2
+                             w-9 h-9 md:w-11 md:h-11 font-mono text-[11px] font-bold
+                             transition-all duration-300 hover:scale-110 focus:outline-none
+                             focus-visible:ring-4 focus-visible:ring-fuchsia-400/40"
+              [class]="i === selected()
+                        ? 'bg-gradient-to-r from-yellow-400 to-pink-500 border-transparent text-gray-900 scale-110 ring-4 ring-fuchsia-400/30'
+                        : i < selected()
+                          ? 'dark:bg-white bg-gray-900 border-fuchsia-400 dark:text-fuchsia-600 text-fuchsia-300'
+                          : 'dark:bg-white bg-gray-900 dark:border-gray-300 border-white/25 dark:text-gray-400 text-white/40'">
+              @if (exp.current) {
+              <span class="absolute inset-0 rounded-full bg-fuchsia-400/40 animate-ping pointer-events-none"></span>
+              }
+              <span class="relative">{{ pad(i + 1) }}</span>
+            </button>
+
+            <!-- label: above upper checkpoints, below lower ones; first and last are anchored inward so they never clip -->
+            <div class="absolute w-[88px] md:w-44 lg:w-32 xl:w-40 pointer-events-none" [class]="(points[i].y < 50 ? 'bottom-full mb-4' : 'top-full mt-4')
+                     + ($first
+                         ? ' left-0 text-left lg:left-1/2 lg:-translate-x-1/2 lg:text-center'
+                         : $last
+                           ? ' right-0 text-right lg:right-auto lg:left-1/2 lg:-translate-x-1/2 lg:text-center'
+                           : ' left-1/2 -translate-x-1/2 text-center')">
+              <div class="text-[10px] md:text-[11px] font-mono tracking-[1px] uppercase
+                            dark:text-yellow-600 text-yellow-400/60">
+                <span class="md:hidden">{{ startLabel(exp) }}</span>
+                <span class="hidden md:inline">{{ exp.period }}</span>
+              </div>
+              <div class="text-[10px] md:text-[13px] font-bold leading-tight md:leading-snug
+                            line-clamp-2 md:line-clamp-none transition-colors duration-300" [class]="i === selected()
+                       ? 'dark:text-gray-800 text-white/90'
+                       : 'dark:text-gray-500 text-white/50'">
+                {{ exp.role }}
+              </div>
+              <div class="text-[9px] md:text-[11px] font-mono leading-tight
+                            line-clamp-2 md:line-clamp-none dark:text-gray-400 text-white/40">
+                {{ exp.organization }}
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+
+        <!-- DETAIL CARD (desktop only, fixed size) -->
+        <div class="hidden lg:block lg:col-span-2 lg:h-[520px]">
+          @for (exp of selectedList(); track exp.role + exp.period) {
+          <div class="exp-fade relative h-full
+                        dark:bg-gray-100 bg-white/[0.04]
+                        dark:border-gray-200 border-white/10 border
+                        rounded-2xl p-6 flex flex-col gap-3 overflow-hidden">
+
+            <!-- top gradient bar -->
+            <div class="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl
+                          bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 opacity-70"></div>
+
+            <ng-container [ngTemplateOutlet]="detail" [ngTemplateOutletContext]="{ $implicit: exp }" />
+          </div>
+          }
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET (small screens only, fixed size) -->
+  @if (sheetOpen()) {
+  <div class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Experience details">
+
+    <!-- backdrop -->
+    <button type="button" (click)="closeSheet()" aria-label="Close details"
+      class="exp-backdrop absolute inset-0 w-full h-full bg-black/60 cursor-default"></button>
+
+    <!-- panel -->
+    <div class="exp-sheet absolute bottom-0 left-0 right-0 h-[min(620px,88vh)] overflow-hidden
+                  rounded-t-2xl px-6 pt-3 pb-6 flex flex-col gap-3
+                  dark:bg-white bg-gray-900
+                  dark:border-gray-200 border-white/10 border-t">
+
+      <!-- top gradient bar -->
+      <div class="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl
+                    bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 opacity-70"></div>
+
+      <!-- drag handle look + close button -->
+      <div class="relative flex items-center justify-center h-6 mt-1 shrink-0">
+        <span class="w-10 h-1 rounded-full dark:bg-gray-300 bg-white/20"></span>
+        <button type="button" (click)="closeSheet()" aria-label="Close details" class="absolute right-0 top-0 w-7 h-7 rounded-full flex items-center justify-center
+                         text-[14px]
+                         dark:border-gray-300 border-white/15 border
+                         dark:text-gray-600 text-white/70
+                         dark:hover:text-yellow-600 hover:text-yellow-400
+                         transition-all duration-200">
+          ✕
+        </button>
+      </div>
+
+      @for (exp of selectedList(); track exp.role + exp.period) {
+      <div class="exp-fade flex flex-col gap-3 flex-1 min-h-0">
+        <ng-container [ngTemplateOutlet]="detail" [ngTemplateOutletContext]="{ $implicit: exp }" />
+      </div>
+      }
+    </div>
+  </div>
+  }
+</section>
+
+<!-- SHARED DETAIL CONTENT (used by the desktop card and the bottom sheet) -->
+<ng-template #detail let-exp>
+
+  <!-- checkpoint number + chips -->
+  <!-- checkpoint number + chips: one row, everything scales to the available width -->
+  <div class="mt-1 shrink-0 w-full [container-type:inline-size]">
+    <div class="flex items-center flex-nowrap gap-[0.9em] whitespace-nowrap
+                text-[length:clamp(8px,3cqw,11px)]
+                md:text-[length:clamp(8px,2.4cqw,11px)]
+                lg:text-[length:clamp(8px,3cqw,11px)]
+                xl:text-[length:clamp(8px,2.4cqw,11px)]">
+
+      <span class="shrink-0 font-medium tracking-[0.08em] uppercase font-mono
+                   dark:text-yellow-600 text-yellow-400/60">
+        <span class="hidden md:inline lg:hidden xl:inline">Checkpoint </span>{{ pad(selected() + 1) }}/{{
+        pad(timeline.length) }}
+      </span>
+
+      <span class="shrink-0 font-medium px-[0.7em] py-[0.2em] rounded-full font-mono
+                   dark:bg-yellow-400/20 bg-yellow-400/10
+                   dark:text-yellow-700 text-yellow-400/85
+                   dark:border-yellow-500/30 border-yellow-400/20 border">
+        {{ exp.period }}
+      </span>
+
+      @if (exp.current) {
+      <span class="shrink-0 font-medium px-[0.7em] py-[0.2em] rounded-full font-mono
+                     dark:bg-green-400/20 bg-green-400/10
+                     dark:text-green-700 text-green-300/80
+                     dark:border-green-400/30 border-green-400/20 border">
+        Current
+      </span>
+      }
+
+      <span class="shrink-0 font-medium px-[0.7em] py-[0.2em] rounded-full italic
+                   dark:bg-fuchsia-400/20 bg-fuchsia-400/10
+                   dark:text-fuchsia-700 text-fuchsia-300/80
+                   dark:border-fuchsia-400/30 border-fuchsia-400/20 border">
+        {{ exp.type }}
+      </span>
+    </div>
+  </div>
+
+  <!-- role -->
+  <div class="text-[17px] font-bold dark:text-gray-800 text-white/90 shrink-0">
+    {{ exp.role }}
+  </div>
+
+  <!-- organization -->
+  <p class="text-[13px] font-mono dark:text-gray-500 text-white/50 shrink-0">
+    {{ exp.organization }} · {{ exp.location }}
+  </p>
+
+  <!-- highlights: the only flexible area, long text is clamped, never scrolls -->
+  <ul class="flex flex-col gap-2 mt-1 flex-1 min-h-0 overflow-hidden">
+    @for (point of exp.highlights; track $index) {
+    <li class="flex gap-2 text-[13px] leading-relaxed dark:text-gray-500 text-white/50" [attr.title]="point">
+      <span class="mt-[7px] w-1.5 h-1.5 rounded-full shrink-0
+                     bg-gradient-to-r from-yellow-400 to-pink-500"></span>
+      <span class="line-clamp-5 lg:line-clamp-4">{{ point }}</span>
+    </li>
+    }
+  </ul>
+
+  <!-- tags -->
+  <div class="flex flex-wrap gap-1.5 pt-3 mt-1 shrink-0
+              dark:border-gray-200 border-white/[0.07] border-t">
+    @for (tag of exp.tags; track tag) {
+    <span class="text-[11px] font-medium font-mono px-2.5 py-0.5 rounded-full
+                   dark:bg-yellow-400/20 bg-yellow-400/10
+                   dark:text-yellow-700 text-yellow-400/85
+                   dark:border-yellow-500/30 border-yellow-400/20 border">
+      {{ tag }}
+    </span>
+    }
+  </div>
+
+  <!-- older / newer -->
+  <div class="flex items-center justify-between pt-3 mt-1 shrink-0
+              dark:border-gray-200 border-white/[0.07] border-t">
+    <button type="button" (click)="prev()" class="text-[12px] font-semibold px-3.5 py-1.5 rounded-lg
+                   dark:border-gray-300 border-white/15 border
+                   dark:text-gray-600 text-white/70
+                   dark:bg-white bg-white/5
+                   dark:hover:border-yellow-500 hover:border-yellow-400/40
+                   dark:hover:text-yellow-600 hover:text-yellow-400
+                   transition-all duration-200" [class.opacity-25]="selected() === 0"
+      [class.pointer-events-none]="selected() === 0">
+      ← Older
+    </button>
+
+    <button type="button" (click)="next()" class="text-[12px] font-semibold px-3.5 py-1.5 rounded-lg
+                   dark:border-gray-300 border-white/15 border
+                   dark:text-gray-600 text-white/70
+                   dark:bg-white bg-white/5
+                   dark:hover:border-yellow-500 hover:border-yellow-400/40
+                   dark:hover:text-yellow-600 hover:text-yellow-400
+                   transition-all duration-200" [class.opacity-25]="selected() === timeline.length - 1"
+      [class.pointer-events-none]="selected() === timeline.length - 1">
+      Newer →
+    </button>
+  </div>
+
+</ng-template>

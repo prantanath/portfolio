@@ -16,11 +16,12 @@
         class="dropdown-content menu menu-sm bg-[#191e24] rounded-box z-[1] w-52 p-2 flex flex-col items-center gap-y-2"
       >
         <li><a href="#about" class="link" (click)="closeDropdown()">About</a></li>
-        <li><a href="#education" class="link" (click)="closeDropdown()">Education</a></li>
-        <li><a href="#skills" class="link" (click)="closeDropdown()">Skills</a></li>
-        <li><a href="#achievements" class="link" (click)="closeDropdown()">Achievements</a></li>
+        <li><a href="#experience" class="link" (click)="closeDropdown()">Experience</a></li>
         <li><a href="#projects" class="link" (click)="closeDropdown()">Projects</a></li>
         <li><a href="#research" class="link" (click)="closeDropdown()">Research</a></li>
+        <li><a href="#skills" class="link" (click)="closeDropdown()">Skills</a></li>
+        <li><a href="#education" class="link" (click)="closeDropdown()">Education</a></li>
+        <li><a href="#achievements" class="link" (click)="closeDropdown()">Achievements</a></li>
         <div>
           <app-dark-mode></app-dark-mode>
         </div>
@@ -29,7 +30,7 @@
     <div class="hidden md:flex">
       <ul class="hidden md:flex md:space-x-1 font-semibold md:flex-row items-center md:mt-0">
 
-        <li class="mt-1.5" *ngFor="let item of ['about','education','skills','achievements','projects','research']">
+        <li class="mt-1.5" *ngFor="let item of ['about', 'experience', 'projects', 'research', 'skills', 'education', 'achievements']">
           <a [href]="'#' + item"
              class="relative px-4 py-2 rounded-lg text-sm
               dark:text-gray-600 text-white/70

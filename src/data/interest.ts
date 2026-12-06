@@ -1,7 +1,7 @@
 export const researchInterests = [
-  'Artificial Intelligence and Machine Learning',
-  'Deep Learning',
-  'Cybersecurity',
+  'Applied AI',
   'Healthcare AI',
+  'Cybersecurity',
+  'GeoAI',
   'Software Engineering',
 ];

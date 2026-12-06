@@ -1,0 +1,26 @@
+@keyframes expFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes expSheetUp {
+  from { transform: translateY(100%); }
+  to   { transform: none; }
+}
+
+@keyframes expBackdrop {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.exp-fade {
+  animation: expFade 0.35s ease;
+}
+
+.exp-sheet {
+  animation: expSheetUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.exp-backdrop {
+  animation: expBackdrop 0.25s ease;
+}

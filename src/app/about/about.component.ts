@@ -20,9 +20,8 @@ export class AboutComponent {
     link.download = 'Pranta_Nath_Nayan_CV.pdf';
     link.click();
   }
-  about_one = "I am a Developer specializing in dynamic web applications with Angular and Django. I work on creating user centric interfaces that make it more engaging as well as functional.";
+  about_one = "I'm a Software Engineer passionate about building meaningful digital experiences through intuitive, user-centric applications. I enjoy turning ideas into engaging, functional solutions.";
 
-  about_two = "My research investigates the applications of ML and AI in domains such as cybersecurity and healthcare, aiming to advance these fields and deliver impactful real-world solutions";
+  about_two = "My research explores the applications of AI and ML in high-stakes domains, focusing on developing reliable and impactful solutions to address complex real-world challenges.";
 
-  about_three = "I am currently focused on Growth as a Lifelong Learner and trying to keep up with state-of-the-art. View my work and hit me up if you are down for collaboration/talks.";
-}
+  about_three = "I'm always excited to learn, experiment with emerging technologies, and turn ideas into reality. Explore my work and hit me up for collaborations or tech talks!";}
